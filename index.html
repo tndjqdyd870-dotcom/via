@@ -3,10 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SilentWake - AI 조용한 각성 솔루션</title>
+    <title>Non-sleepper - AI 조용한 각성 솔루션</title>
     <style>
         :root {
-            /* 상쾌한 페퍼민트 색상 테마 */
             --primary: #00AFA3; 
             --primary-hover: #008B7A;
             --primary-gradient: linear-gradient(to right, #00C7C7, #26E6A6);
@@ -56,7 +55,6 @@
             padding: 0 20px;
         }
 
-        /* 시뮬레이션 공통 섹션 */
         .simulation-box {
             background-color: var(--card-bg);
             border-radius: 16px;
@@ -76,51 +74,53 @@
             display: none !important;
         }
 
-        /* Basic 시뮬레이션 특화 */
-        .basic-device {
+        .step-container {
             background-color: var(--bg-color);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 30px;
+            margin-top: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+            transition: all 0.4s ease;
+        }
+
+        /* Basic 모드 그래프 스타일 */
+        .chart-container {
+            width: 100%;
+            max-width: 400px;
+            margin: 20px auto;
+            background-color: #FAFAFA;
+            border-radius: 8px;
+            padding: 10px;
+            border: 1px solid var(--card-border);
+        }
+
+        .chart-svg { width: 100%; height: auto; }
+        .path-anim { stroke-dasharray: 1000; stroke-dashoffset: 1000; }
+        .path-anim.draw { animation: drawLine 1.5s ease forwards; }
+        @keyframes drawLine { to { stroke-dashoffset: 0; } }
+        .dots-group { opacity: 0; transition: opacity 0.5s ease; }
+        .dots-group.show { opacity: 1; transition-delay: 1.2s; }
+
+        .basic-device {
+            background-color: rgba(0, 175, 163, 0.05);
             padding: 30px;
             border-radius: 12px;
+            width: 100%;
             max-width: 300px;
-            margin: 30px auto;
-            border: 1px solid var(--card-border);
+            margin: 20px auto;
+            border: 2px solid transparent;
             transition: all 0.3s ease;
         }
         
         .basic-device.active {
             border-color: var(--primary);
-            background-color: rgba(0, 175, 163, 0.05);
+            background-color: rgba(0, 175, 163, 0.15);
             transform: scale(1.05);
         }
 
-        /* Pro 시뮬레이션 특화 (3단계) */
-        .steps {
-            display: flex;
-            justify-content: space-between;
-            margin-top: 30px;
-            gap: 20px;
-        }
-
-        .step-card {
-            background-color: var(--bg-color);
-            padding: 20px;
-            border-radius: 12px;
-            flex: 1;
-            transition: all 0.3s ease;
-            border: 2px solid transparent;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
-        }
-
-        .step-card.active {
-            border-color: var(--primary);
-            background-color: rgba(0, 175, 163, 0.05);
-            transform: translateY(-5px);
-        }
-
-        .step-icon {
-            font-size: 2.5rem;
-            margin-bottom: 10px;
-        }
+        .step-icon { font-size: 2.5rem; margin-bottom: 10px; }
 
         button.btn-simulate {
             background-color: var(--primary);
@@ -130,197 +130,269 @@
             font-size: 1.1rem;
             border-radius: 8px;
             cursor: pointer;
-            margin-top: 20px;
+            margin-top: 10px;
             transition: background 0.2s;
         }
 
-        button.btn-simulate:hover {
-            background-color: var(--primary-hover);
-        }
+        button.btn-simulate:hover { background-color: var(--primary-hover); }
+        button.btn-simulate:disabled { background-color: #9CA3AF; cursor: not-allowed; }
         
         .status-text {
             margin-top: 15px; 
             font-weight: bold; 
             color: var(--primary);
             min-height: 24px;
+            font-size: 1rem;
         }
 
-        /* 요금제 섹션 */
-        .pricing-header {
-            text-align: center;
-            margin-top: 60px;
-            margin-bottom: 20px;
+        /* Pro 모드 업로드 영역 */
+        .upload-area {
+            border: 2px dashed var(--primary);
+            border-radius: 12px;
+            padding: 40px 20px;
+            cursor: pointer;
+            margin: 20px auto;
+            background-color: rgba(0, 175, 163, 0.02);
+            transition: all 0.2s;
+            max-width: 400px;
         }
 
-        .pricing-header h2 {
-            font-size: 1.8rem;
-            margin-bottom: 10px;
+        .upload-area:hover { background-color: rgba(0, 175, 163, 0.08); }
+        .upload-area img { max-width: 100%; max-height: 200px; object-fit: cover; border-radius: 8px; margin-top: 10px; }
+
+        .analysis-result-box {
+            background-color: #FAFAFA;
+            border: 1px solid var(--primary);
+            padding: 25px;
+            border-radius: 12px;
+            margin-top: 20px;
+            text-align: left;
+            animation: fadeIn 0.5s ease;
         }
         
-        .pricing-header p {
-            color: var(--text-muted);
+        .ai-section-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--text-main);
+            margin-top: 20px;
+            margin-bottom: 8px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid var(--card-border);
         }
 
-        .pricing {
-            display: flex;
-            gap: 30px;
-            margin-bottom: 60px;
-            flex-wrap: wrap;
+        .nutrition-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+            text-align: center;
+        }
+        
+        .nutrient-box {
+            background-color: var(--bg-color);
+            border: 1px solid var(--card-border);
+            padding: 10px 5px;
+            border-radius: 8px;
+        }
+        
+        .nutrient-box span { display: block; font-size: 0.8rem; color: var(--text-muted); }
+        .nutrient-box strong { font-size: 1.1rem; color: var(--primary); }
+
+        .risk-badge {
+            display: inline-block; padding: 3px 10px; border-radius: 6px; color: white; font-weight: bold; font-size: 0.9rem; margin-left: 10px;
         }
 
+        .tip-box {
+            background-color: rgba(0, 175, 163, 0.08); border-left: 4px solid var(--primary); padding: 15px; border-radius: 4px; margin-top: 20px;
+        }
+
+        /* 횟수 초과 안내 배너 */
+        .limit-banner {
+            background-color: #FEE2E2;
+            border: 1px solid #EF4444;
+            color: #991B1B;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-weight: bold;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .steps { display: flex; justify-content: space-between; margin-top: 20px; gap: 20px; }
+        .step-card {
+            background-color: var(--bg-color); padding: 20px; border-radius: 12px; flex: 1;
+            transition: all 0.3s ease; border: 2px solid transparent; box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        }
+        .step-card.active { border-color: var(--primary); background-color: rgba(0, 175, 163, 0.05); transform: translateY(-5px); }
+
+        /* 요금제 섹션 */
+        .pricing-header { text-align: center; margin-top: 60px; margin-bottom: 20px; }
+        .pricing { display: flex; gap: 30px; margin-bottom: 60px; flex-wrap: wrap; }
         .price-card {
-            background-color: var(--card-bg);
-            border-radius: 16px;
-            padding: 40px;
-            flex: 1;
-            min-width: 300px;
-            border: 2px solid var(--card-border);
-            transition: all 0.3s ease;
-            opacity: 0.6; /* 비활성 모드 흐리게 */
-            cursor: pointer; /* 클릭 가능한 요소임을 표시 */
+            background-color: var(--card-bg); border-radius: 16px; padding: 40px; flex: 1;
+            min-width: 300px; border: 2px solid var(--card-border); transition: all 0.3s ease;
+            opacity: 0.6; cursor: pointer;
         }
-
-        .price-card:hover {
-            transform: translateY(-2px);
-            opacity: 0.8;
-        }
-
+        .price-card:hover { transform: translateY(-2px); opacity: 0.8; }
         .price-card.highlight {
-            border-color: var(--primary);
-            opacity: 1;
-            transform: translateY(-5px);
+            border-color: var(--primary); opacity: 1; transform: translateY(-5px);
             box-shadow: 0 10px 20px rgba(0, 175, 163, 0.1);
         }
-
         .badge {
-            display: inline-block;
-            background: var(--primary-gradient);
-            color: white;
-            padding: 5px 15px;
-            border-radius: 20px;
-            font-size: 0.8rem;
-            font-weight: bold;
-            margin-bottom: 15px;
+            display: inline-block; background: var(--primary-gradient); color: white;
+            padding: 5px 15px; border-radius: 20px; font-size: 0.8rem; font-weight: bold; margin-bottom: 15px;
         }
-
-        .price-card h3 {
-            font-size: 1.5rem;
-            margin-bottom: 10px;
-        }
-
-        .price-card h4 {
-            font-size: 2rem;
-            margin-bottom: 20px;
-        }
-
-        .price-card ul {
-            list-style: none;
-            margin-bottom: 30px;
-        }
-
-        .price-card ul li {
-            margin-bottom: 12px;
-            color: var(--text-muted);
-            display: flex;
-            align-items: center;
-        }
-
-        .price-card ul li::before {
-            content: '✓';
-            color: var(--primary);
-            margin-right: 10px;
-            font-weight: bold;
-        }
+        .price-card h3 { font-size: 1.5rem; margin-bottom: 10px; }
+        .price-card h4 { font-size: 2rem; margin-bottom: 20px; }
+        .price-card ul { list-style: none; margin-bottom: 30px; }
+        .price-card ul li { margin-bottom: 12px; color: var(--text-muted); display: flex; align-items: center; }
+        .price-card ul li::before { content: '✓'; color: var(--primary); margin-right: 10px; font-weight: bold; }
 
         @media (max-width: 768px) {
             .steps { flex-direction: column; }
+            .nutrition-grid { grid-template-columns: repeat(2, 1fr); }
         }
     </style>
 </head>
 <body>
 
     <header>
-        <h1>SilentWake</h1>
+        <h1>Non-sleepper</h1>
         <p>AI가 수면과 식단을 분석하여 주변 모르게 당신만 깨워줍니다.<br>완벽한 몰입을 위한 조용한 각성 솔루션.</p>
     </header>
 
     <div class="container">
         
-        <!-- 1. Basic 모드 화면 (기본 노출) -->
+        <!-- 1. Basic 모드 화면 -->
         <section id="view-basic" class="simulation-box">
-            <h2>기본 알람 시뮬레이션</h2>
-            <p style="color: var(--text-muted); margin-top: 10px;">사용자가 설정한 시간에 스마트폰과 워치로 단순 진동을 보냅니다.</p>
+            <h2>Basic 기능 (무료)</h2>
+            <p style="color: var(--text-muted); margin-top: 10px;">스마트워치 수면 기록 분석부터 기상 알람까지 단계별로 진행됩니다.</p>
             
-            <div class="basic-device" id="basic-device-card">
-                <div class="step-icon">📱⌚</div>
-                <h3>기본 무음 진동</h3>
+            <div class="step-container" id="b-step1">
+                <h3 style="margin-bottom: 10px;">Step 1. 주간 수면 기록 분석</h3>
+                <div class="chart-container">
+                    <svg viewBox="0 0 400 220" class="chart-svg">
+                        <line x1="40" y1="30" x2="380" y2="30" stroke="#E5E7EB" stroke-dasharray="4"></line>
+                        <line x1="40" y1="100" x2="380" y2="100" stroke="#E5E7EB" stroke-dasharray="4"></line>
+                        <line x1="40" y1="170" x2="380" y2="170" stroke="#E5E7EB" stroke-dasharray="4"></line>
+                        <text x="10" y="35" font-size="12" fill="#9CA3AF">8h</text>
+                        <text x="10" y="105" font-size="12" fill="#9CA3AF">6h</text>
+                        <text x="10" y="175" font-size="12" fill="#9CA3AF">4h</text>
+                        <text x="60" y="210" font-size="13" fill="#6B7280" text-anchor="middle">월</text>
+                        <text x="110" y="210" font-size="13" fill="#6B7280" text-anchor="middle">화</text>
+                        <text x="160" y="210" font-size="13" fill="#6B7280" text-anchor="middle">수</text>
+                        <text x="210" y="210" font-size="13" fill="#6B7280" text-anchor="middle">목</text>
+                        <text x="260" y="210" font-size="13" fill="#6B7280" text-anchor="middle">금</text>
+                        <text x="310" y="210" font-size="13" fill="#6B7280" text-anchor="middle">토</text>
+                        <text x="360" y="210" font-size="13" fill="#6B7280" text-anchor="middle">일</text>
+                        <path id="chart-line" fill="none" stroke="var(--primary)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"
+                              d="M 60 70 L 110 90 L 160 50 L 210 120 L 260 80 L 310 40 L 360 65" class="path-anim"></path>
+                        <g id="chart-dots" class="dots-group">
+                            <circle cx="60" cy="70" r="5" fill="#fff" stroke="var(--primary)" stroke-width="2"/>
+                            <circle cx="110" cy="90" r="5" fill="#fff" stroke="var(--primary)" stroke-width="2"/>
+                            <circle cx="160" cy="50" r="5" fill="#fff" stroke="var(--primary)" stroke-width="2"/>
+                            <circle cx="210" cy="120" r="5" fill="#fff" stroke="var(--primary)" stroke-width="2"/>
+                            <circle cx="260" cy="80" r="5" fill="#fff" stroke="var(--primary)" stroke-width="2"/>
+                            <circle cx="310" cy="40" r="5" fill="#fff" stroke="var(--primary)" stroke-width="2"/>
+                            <circle cx="360" cy="65" r="5" fill="#fff" stroke="var(--primary)" stroke-width="2"/>
+                        </g>
+                    </svg>
+                </div>
             </div>
 
-            <button class="btn-simulate" onclick="runBasicSimulation()">단순 진동 테스트</button>
-            <p id="status-text-basic" class="status-text"></p>
+            <div class="step-container" id="b-step2" style="opacity: 0.4;">
+                <h3 style="margin-bottom: 10px;">Step 2. 기본 무음 진동</h3>
+                <div class="basic-device" id="basic-device-card">
+                    <div class="step-icon">📱⌚</div>
+                    <h3>스마트폰 & 워치 연동</h3>
+                </div>
+            </div>
+
+            <button id="btn-basic-sim" class="btn-simulate" onclick="runBasicStepSimulation()">기본 수면 분석 및 알람 시작</button>
+            <p id="status-basic" class="status-text"></p>
         </section>
 
-        <!-- 2. Pro 모드 화면 (초기 숨김) -->
+        <!-- 2. Pro 모드 화면 -->
         <section id="view-pro" class="simulation-box hidden">
-            <h2>AI 졸음 감지 시뮬레이션</h2>
-            <p style="color: var(--text-muted); margin-top: 10px;">AI가 식단(혈당)과 수면 패턴을 분석하여 맞춤형 3단계 각성을 실행합니다.</p>
+            <h2>Pro: 단계별 식단 분석 및 각성 연동 (총 2회 제한)</h2>
             
-            <div class="steps" id="hardware-steps">
-                <div class="step-card" id="step1">
-                    <div class="step-icon">🌊</div>
-                    <h3>1단계</h3>
-                    <p>백색소음 재생<br>(뇌파 안정화)</p>
+            <div class="step-container">
+                <h3 style="margin-bottom: 10px;" id="upload-instruction">Step 1. 식단 사진을 업로드 하세요 (남은 횟수: <span id="left-count">2</span>회)</h3>
+                <p style="color: var(--text-muted); font-size: 0.95rem;">1회차: 삼계탕 / 2회차: 샐러드 분석이 순서대로 진행됩니다.</p>
+                
+                <div class="upload-area" id="upload-box" onclick="triggerUpload()">
+                    <span id="upload-text">
+                        <span style="font-size: 2.5rem; display:block; margin-bottom:10px;">📸</span>
+                        <strong>사진 촬영 또는 업로드</strong><br>
+                        <span style="font-size: 0.8rem; color: var(--text-muted);">(클릭하여 이미지 선택)</span>
+                    </span>
+                    <input type="file" id="food-image" accept="image/*" style="display:none;" onchange="handleImageUpload(event)">
+                    <img id="image-preview" src="" style="display:none; margin: 0 auto; cursor: pointer;">
                 </div>
-                <div class="step-card" id="step2">
-                    <div class="step-icon">🌿</div>
-                    <h3>2단계</h3>
-                    <p>페퍼민트 향 미세 분사<br>(교감신경 자극)</p>
+                
+                <div id="limit-warning" class="limit-banner hidden">
+                    ⚠️ 일일 식단 분석 횟수(총 2회)를 모두 소모하였습니다.<br>더 이상 분석을 진행할 수 없습니다. (한도 초과)
                 </div>
-                <div class="step-card" id="step3">
-                    <div class="step-icon">📳</div>
-                    <h3>3단계</h3>
-                    <p>무음 햅틱 진동<br>(강력한 물리적 각성)</p>
-                </div>
+
+                <div id="analysis-result" class="analysis-result-box hidden"></div>
             </div>
 
-            <button class="btn-simulate" onclick="runProSimulation()">AI 분석 기반 시뮬레이션 시작</button>
-            <p id="status-text-pro" class="status-text"></p>
+            <div id="hardware-section" class="step-container hidden">
+                <h3 style="margin-bottom: 10px;">Step 2. AI 맞춤형 3단계 각성 진행 중...</h3>
+                
+                <div class="steps" id="hardware-steps">
+                    <div class="step-card" id="step1">
+                        <div class="step-icon">🌊</div>
+                        <h3>1단계</h3>
+                        <p>백색소음 재생<br>(뇌파 안정화)</p>
+                    </div>
+                    <div class="step-card" id="step2">
+                        <div class="step-icon">🌿</div>
+                        <h3>2단계</h3>
+                        <p>페퍼민트 향 분사<br>(교감신경 자극)</p>
+                    </div>
+                    <div class="step-card" id="step3">
+                        <div class="step-icon">📳</div>
+                        <h3>3단계</h3>
+                        <p>무음 햅틱 진동<br>(강력한 물리적 각성)</p>
+                    </div>
+                </div>
+                <p id="status-text-pro" class="status-text"></p>
+            </div>
         </section>
 
-        <!-- 요금제 소개 및 모드 전환 트리거 -->
+        <!-- 요금제 카드 네비게이션 -->
         <div class="pricing-header">
             <h2>요금제 안내</h2>
             <p>아래 요금제를 <strong>클릭</strong>하여 해당 요금제의 기능을 위에서 미리 체험해 보세요.</p>
         </div>
         <section class="pricing">
-            <!-- Basic 카드: 클릭 시 switchMode('basic') 실행 -->
             <div id="price-basic" class="price-card highlight" onclick="switchMode('basic')">
                 <h3>Basic (무료)</h3>
                 <h4>₩ 0 <span style="font-size:1rem; color:var(--text-muted);">/ 월</span></h4>
                 <ul>
+                    <li>스마트워치 수면 시간 기본 측정 및 그래프 확인</li>
                     <li>스마트폰 및 스마트워치 기본 진동 연동</li>
-                    <li>기본 수면 시간 측정 (단순 연동)</li>
                     <li>주변 피해 없는 무음 알람 기능</li>
                 </ul>
             </div>
             
-            <!-- Pro 카드: 클릭 시 switchMode('pro') 실행 -->
             <div id="price-pro" class="price-card" onclick="switchMode('pro')">
                 <div class="badge">BEST 추천</div>
                 <h3>Pro (구독형)</h3>
                 <h4>₩ 4,900 <span style="font-size:1rem; color:var(--text-muted);">/ 월</span></h4>
                 <ul>
-                    <li>AI 식단 사진 분석 (혈당 스파이크 예측)</li>
-                    <li>Apple Health / Google Fit 심층 분석 리포트</li>
+                    <li>정밀 AI 식단 사진 분석 (총 2회 테스트 제공)</li>
+                    <li>혈당 스파이크 맞춤형 하드웨어 루틴 자동 실행</li>
                     <li>셀럽(유명인) 알람/안내 목소리 적용</li>
-                    <li>IoT 하드웨어 완벽 연동 및 맞춤 루틴 설정 (페퍼민트 향 등)</li>
+                    <li>IoT 하드웨어 완벽 연동 (페퍼민트 향 등)</li>
                 </ul>
             </div>
         </section>
     </div>
 
     <script>
-        // 모드 전환 함수 (요금제 카드 클릭 시 실행)
+        // 모드 전환
         function switchMode(mode) {
             const viewBasic = document.getElementById('view-basic');
             const viewPro = document.getElementById('view-pro');
@@ -330,84 +402,191 @@
             if (mode === 'basic') {
                 viewBasic.classList.remove('hidden');
                 viewPro.classList.add('hidden');
-                
                 priceBasic.classList.add('highlight');
                 pricePro.classList.remove('highlight');
             } else {
                 viewBasic.classList.add('hidden');
                 viewPro.classList.remove('hidden');
-                
                 priceBasic.classList.remove('highlight');
                 pricePro.classList.add('highlight');
             }
-            
-            // 화면 전환 시 부드럽게 위로 스크롤하여 시뮬레이션 영역을 보여줌
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        // Basic 모드 시뮬레이션
-        function runBasicSimulation() {
+        // Basic 시뮬레이션
+        function runBasicStepSimulation() {
+            const btn = document.getElementById('btn-basic-sim');
+            const statusText = document.getElementById('status-basic');
+            const line = document.getElementById('chart-line');
+            const dots = document.getElementById('chart-dots');
+            const step2Box = document.getElementById('b-step2');
             const deviceCard = document.getElementById('basic-device-card');
-            const statusText = document.getElementById('status-text-basic');
-            const btn = document.querySelector('#view-basic .btn-simulate');
 
             btn.disabled = true;
-            statusText.innerText = "설정된 알람 시간 도달: 스마트폰/워치로 신호 전송 중...";
-            
-            setTimeout(() => {
-                deviceCard.classList.add('active');
-                statusText.innerText = "위잉- 위잉- (기본 무음 진동이 울립니다)";
-            }, 1000);
+            line.classList.remove('draw'); dots.classList.remove('show');
+            deviceCard.classList.remove('active'); step2Box.style.opacity = '0.4';
 
+            statusText.innerText = "Step 1: 스마트워치 수면 데이터를 동기화 및 분석합니다...";
+            setTimeout(() => { line.classList.add('draw'); dots.classList.add('show'); }, 500);
+            setTimeout(() => { statusText.innerText = "Step 1 완료: 수면 트렌드 분석 완료. 알람을 대기합니다."; }, 2500);
+            setTimeout(() => {
+                step2Box.style.opacity = '1';
+                statusText.innerText = "Step 2: 설정된 기상 시간 도달! 무음 진동 발생 중...";
+                deviceCard.classList.add('active');
+            }, 4500);
             setTimeout(() => {
                 deviceCard.classList.remove('active');
-                statusText.innerText = "진동 알람이 종료되었습니다.";
-                btn.disabled = false;
-                btn.innerText = "다시 테스트 하기";
-            }, 3000);
+                statusText.innerText = "모든 Basic 루틴이 완료되었습니다.";
+                btn.disabled = false; btn.innerText = "다시 테스트 하기";
+            }, 7500);
         }
 
-        // Pro 모드 시뮬레이션 (3단계)
-        function runProSimulation() {
+        // --- Pro 모드: 순차적 2회 제한 분석 데이터 (삼계탕 -> 샐러드) ---
+        let uploadCount = 0; // 업로드 횟수 카운터
+
+        const sequentialProfiles = [
+            { // 1번째: 삼계탕
+                name: "전통 영양 삼계탕과 찹쌀죽",
+                evidence: "뚝배기 안에 푹 곤 닭 한 마리와 뽀얗고 진한 육수, 속에는 찹쌀이 포함되어 있으며 인삼, 대추 등 부재료가 관찰됨.",
+                nutrition: { cal: 780, carbs: 45, protein: 65, fat: 38, fiber: 2 },
+                sugar: { score: 45, level: "보통", color: "#F59E0B", reason: "정제 탄수화물 비중이 낮고 고단백 보양식이므로 급격한 혈당 스파이크 위험은 적으나, 진한 육수와 찹쌀로 인해 완만한 혈당 상승이 발생합니다." },
+                coma: { prob: 70, timing: "식후 1시간 15분 뒤", cause: "고단백질 및 육류 소화를 위해 위장관으로 혈류가 집중되며, 뜨겁고 진한 국물 섭취 후 체온 상승으로 인한 이완 작용" },
+                tip: "국물보다는 건더기(닭고기)와 채소 위주로 먼저 드시고, 식후 가벼운 스트레칭으로 소화를 촉진하세요."
+            },
+            { // 2번째: 샐러드
+                name: "닭가슴살 아보카도 그린 샐러드",
+                evidence: "풍부한 녹색 잎채소 위에 결대로 찢은 닭가슴살과 아보카도 슬라이스가 토핑되어 있으며, 드레싱은 발사믹 오일 계열로 추정됨.",
+                nutrition: { cal: 320, carbs: 12, protein: 32, fat: 16, fiber: 9 },
+                sugar: { score: 15, level: "안전", color: "#10B981", reason: "식이섬유가 풍부하여 소화 흡수 속도가 매우 느리며, 당류와 정제 탄수화물이 거의 없어 혈당이 안정적으로 유지됩니다." },
+                coma: { prob: 10, timing: "식곤증 거의 없음 (오후 3시경 자연 피로)", cause: "혈당 변동에 의한 졸음 유발 요소가 극히 낮음" },
+                tip: "매우 훌륭한 식단입니다! 오후 집중력 유지에 최적화되어 있으므로 별도의 각성 루틴은 최소화됩니다."
+            }
+        ];
+
+        function triggerUpload() {
+            if (uploadCount >= 2) {
+                alert("일일 분석 횟수(총 2회)가 이미 초과되었습니다. 더 이상 업로드할 수 없습니다.");
+                return;
+            }
+            document.getElementById('food-image').click();
+        }
+
+        function handleImageUpload(event) {
+            const input = event.target;
+            const preview = document.getElementById('image-preview');
+            const uploadText = document.getElementById('upload-text');
+            const resultBox = document.getElementById('analysis-result');
+            const hardwareSection = document.getElementById('hardware-section');
+            const leftCountSpan = document.getElementById('left-count');
+            const uploadBox = document.getElementById('upload-box');
+            const limitWarning = document.getElementById('limit-warning');
+            const uploadInstruction = document.getElementById('upload-instruction');
+
+            if (input.files && input.files[0]) {
+                if (uploadCount >= 2) return;
+
+                const file = input.files[0];
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                    uploadText.style.display = 'none';
+                    resultBox.classList.add('hidden');
+                    hardwareSection.classList.add('hidden');
+
+                    // 현재 횟수에 따른 데이터 선택 (0번 인덱스: 삼계탕, 1번 인덱스: 샐러드)
+                    const currentProfile = sequentialProfiles[uploadCount];
+                    uploadCount++; // 횟수 증가
+
+                    // 남은 횟수 갱신
+                    const remaining = 2 - uploadCount;
+                    leftCountSpan.innerText = remaining;
+
+                    // 2회 채워졌을 경우 UI 잠금 처리
+                    if (uploadCount >= 2) {
+                        uploadBox.style.opacity = '0.5';
+                        uploadBox.style.cursor = 'not-allowed';
+                        limitWarning.classList.remove('hidden');
+                        uploadInstruction.innerText = "Step 1. 식단 분석 횟수 한도 초과 (Max Limit Reached)";
+                    } else {
+                        uploadInstruction.innerHTML = `Step 1. 식단 사진을 업로드 하세요 (남은 횟수: <span id="left-count">${remaining}</span>회)`;
+                    }
+
+                    autoRunProSimulation(currentProfile);
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function autoRunProSimulation(data) {
             const steps = [
-                document.getElementById('step1'),
-                document.getElementById('step2'),
-                document.getElementById('step3')
+                document.getElementById('step1'), document.getElementById('step2'), document.getElementById('step3')
             ];
+            const resultBox = document.getElementById('analysis-result');
+            const hardwareSection = document.getElementById('hardware-section');
             const statusText = document.getElementById('status-text-pro');
-            const button = document.querySelector('#view-pro .btn-simulate');
             
-            // 초기화
             steps.forEach(step => step.classList.remove('active'));
-            button.disabled = true;
-            
-            // 1단계
+            statusText.innerText = "Vision AI가 사진 속 음식 상태를 정밀 분석하고 있습니다... 🔍";
+            hardwareSection.classList.remove('hidden');
+
             setTimeout(() => {
-                statusText.innerText = "AI 상태 분석: 미세한 졸음 징후 포착 -> 백색소음 가동 중...";
+                resultBox.classList.remove('hidden');
+                resultBox.innerHTML = `
+                    <h3 style="color: var(--primary); text-align: center; margin-bottom: 20px;">🔬 AI 정밀 영양 분석 리포트</h3>
+                    
+                    <div class="ai-section-title">📷 1. 시각적 정밀 추론</div>
+                    <p><strong>추정 메뉴:</strong> ${data.name}</p>
+                    <p style="font-size: 0.9rem; color: var(--text-muted); margin-top: 5px;"><strong>시각적 단서:</strong> ${data.evidence}</p>
+                    
+                    <div class="ai-section-title">📊 2. 영양 성분 추정</div>
+                    <div class="nutrition-grid">
+                        <div class="nutrient-box"><span>칼로리</span><strong>${data.nutrition.cal}</strong>kcal</div>
+                        <div class="nutrient-box"><span>탄수화물</span><strong>${data.nutrition.carbs}</strong>g</div>
+                        <div class="nutrient-box"><span>단백질</span><strong>${data.nutrition.protein}</strong>g</div>
+                        <div class="nutrient-box"><span>지방</span><strong>${data.nutrition.fat}</strong>g</div>
+                    </div>
+                    
+                    <div class="ai-section-title">🩸 3. 혈당 스파이크 위험도</div>
+                    <p><strong>위험도 점수:</strong> ${data.sugar.score} / 100 <span class="risk-badge" style="background-color: ${data.sugar.color};">${data.sugar.level}</span></p>
+                    <p style="font-size: 0.9rem; color: var(--text-muted); margin-top: 5px;"><strong>분석 이유:</strong> ${data.sugar.reason}</p>
+
+                    <div class="ai-section-title">💤 4. 식곤증 (Food Coma) 예측</div>
+                    <p><strong>발생 확률:</strong> ${data.coma.prob}%</p>
+                    <p><strong>예상 시간:</strong> <span style="color: var(--primary); font-weight: bold;">${data.coma.timing}</span></p>
+                    <p style="font-size: 0.9rem; color: var(--text-muted); margin-top: 5px;"><strong>주요 원인:</strong> ${data.coma.cause}</p>
+
+                    <div class="tip-box">
+                        <strong>💡 영양학자의 Actionable Tip:</strong><br>
+                        <span style="font-size: 0.95rem; color: var(--text-main);">${data.tip}</span>
+                    </div>
+                `;
+                statusText.innerText = `분석 완료. 예측된 시간인 [${data.coma.timing}]에 맞춰 하드웨어 시뮬레이션을 시작합니다.`;
+            }, 2000);
+
+            // 하드웨어 시뮬레이션
+            setTimeout(() => {
+                statusText.innerText = `[${data.coma.timing} 도달] 뇌파 안정을 위해 백색소음 가동 중...`;
                 steps[0].classList.add('active');
-            }, 500);
-
-            // 2단계
-            setTimeout(() => {
-                steps[0].classList.remove('active');
-                statusText.innerText = "AI 상태 분석: 식곤증 본격화 감지 -> 상쾌한 페퍼민트 향 분사 중...";
-                steps[1].classList.add('active');
-            }, 3000);
-
-            // 3단계
-            setTimeout(() => {
-                steps[1].classList.remove('active');
-                statusText.innerText = "AI 상태 분석: 깊은 졸음 감지 -> 워치 및 기기 강력 무음 진동 가동!";
-                steps[2].classList.add('active');
             }, 5500);
 
-            // 종료
+            setTimeout(() => {
+                steps[0].classList.remove('active');
+                statusText.innerText = `[졸음 본격화 감지] 교감신경 자극을 위한 페퍼민트 향 분사 중...`;
+                steps[1].classList.add('active');
+            }, 8000);
+
+            setTimeout(() => {
+                steps[1].classList.remove('active');
+                statusText.innerText = `[수면 진입 위험] 주변 방해 없는 무음 햅틱 진동 가동!`;
+                steps[2].classList.add('active');
+            }, 10500);
+
             setTimeout(() => {
                 steps[2].classList.remove('active');
-                statusText.innerText = "사용자 각성 완료. 집중 모드 리포트가 앱에 기록되었습니다.";
-                button.disabled = false;
-                button.innerText = "다시 시뮬레이션 하기";
-            }, 8000);
+                statusText.innerText = "현재 루틴이 완료되었습니다.";
+            }, 13000);
         }
     </script>
 </body>
